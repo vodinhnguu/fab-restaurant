@@ -25,8 +25,6 @@ import '../../widgets/fab_logo.dart';
 /// Tài khoản demo (dữ liệu mẫu của `npm run setup`, không phải tài khoản thật), bấm để điền nhanh.
 const demoAccounts = [
   ('Phục vụ', 'phucvu@fab.vn'),
-  ('Tổ trưởng', 'totruong@fab.vn'),
-  ('Tiếp thực', 'tiepthuc@fab.vn'),
   ('Quản lý', 'quanly@fab.vn'),
 ];
 const demoPassword = '123456';

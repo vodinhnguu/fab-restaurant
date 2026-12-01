@@ -75,6 +75,18 @@ export const addBillItemsSchema = z.object({
     .min(1, 'Chưa chọn món nào'),
 });
 
+// Tách bill: gán từng món cho từng khách (guestLabel). null = chung.
+export const splitBillSchema = z.object({
+  splits: z
+    .array(
+      z.object({
+        itemId: z.coerce.number().int().positive(),
+        guestLabel: z.string().trim().max(50).nullable(),
+      }),
+    )
+    .min(1, 'Chưa chọn món nào'),
+});
+
 // Thu ngân xác nhận thanh toán
 export const paySchema = z.object({
   paymentMethod: z.enum(['COD', 'CARD']).default('COD'),

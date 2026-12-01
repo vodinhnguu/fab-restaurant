@@ -20,6 +20,7 @@ class OrderItem {
     this.slug,
     this.createdAt,
     this.weight,
+    this.guestLabel,
   });
 
   final int id; // dùng cho "Check món", "Hủy món"
@@ -34,6 +35,7 @@ class OrderItem {
   final String? slug; // để mở lại S06
   final DateTime? createdAt; // lúc gửi bếp (mỗi lần gọi thêm là các dòng mới)
   final double? weight; // món bán theo kg: số kg đã cân tại hồ (null = món theo phần / chưa cân)
+  final String? guestLabel; // tách bill: "Khách 1", "Khách 2"... null = chung
 
   /// Món bán theo kg (price là giá 1 kg): đang chờ cân hoặc đã cân.
   bool get isByWeight => status == OrderItemStatus.weighing || weight != null;
@@ -60,6 +62,7 @@ class OrderItem {
       slug: dish?['slug'] as String?,
       createdAt: parseApiDate(json['createdAt']),
       weight: (json['weight'] as num?)?.toDouble(),
+      guestLabel: json['guestLabel'] as String?,
     );
   }
 }
@@ -112,6 +115,27 @@ class Order {
   int get weighingCount => liveItems.where((i) => i.isWeighing).length;
 
   bool get billRequested => billRequestedAt != null;
+
+  /// Đơn đã được tách bill (ít nhất 1 món có guestLabel).
+  bool get isSplit => liveItems.any((i) => i.guestLabel != null);
+
+  /// Danh sách nhãn khách đã tách (không trùng, theo thứ tự), kèm null = "Chung".
+  List<String?> get guestLabels {
+    final labels = <String?>{};
+    for (final i in liveItems) {
+      labels.add(i.guestLabel);
+    }
+    return labels.toList();
+  }
+
+  /// Tổng tiền theo từng nhãn khách (null = chung).
+  Map<String?, int> get guestTotals {
+    final totals = <String?, int>{};
+    for (final i in liveItems) {
+      totals[i.guestLabel] = (totals[i.guestLabel] ?? 0) + i.lineTotal;
+    }
+    return totals;
+  }
 
   /// Các lần gửi bếp: món gửi cùng 1 lần (cùng giờ) gom 1 nhóm, theo thứ tự gửi.
   /// Lần 1 lúc 19:05 [Tôm, Cua], lần 2 lúc 19:40 [Bia]... Món hủy bớt vẫn nằm đúng lần của nó.

@@ -67,6 +67,12 @@ export async function cancelBillRequest(req, res) {
   res.json({ success: true, data, message: 'Đã rút yêu cầu thanh toán' });
 }
 
+// POST /dine-in/orders/:id/split
+export async function splitBill(req, res) {
+  const data = await service.splitBill(toId(req.params.id), req.body.splits);
+  res.json({ success: true, data, message: 'Đã tách bill' });
+}
+
 // ---- Thu ngân (web) ----
 
 // GET /dine-in/bills

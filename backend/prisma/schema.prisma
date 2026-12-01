@@ -325,6 +325,8 @@ model OrderItem {
   servedAt     DateTime? // Lúc phục vụ check món (mang ra bàn)
   cancelReason String? // Lý do hủy món (bắt buộc khi bếp đã làm)
   cancelledAt  DateTime?
+  // ---- Tách bill (nhiều khách ngồi chung bàn, tính tiền riêng), docs/30-tach-bill.md ----
+  guestLabel   String? // "Khách 1", "Khách 2"... null = chung (chưa tách). Tách bill trên app → thu ngân in riêng từng phần.
   // ---- Món bán theo kg (hải sản sống ở hồ), docs/24-thuc-don-ban-theo-kg.md ----
   weight       Float? // Số kg thực tế nhân viên hồ hải sản cân. Tiền dòng = price (giá 1 kg) × weight. null = món theo phần / chưa cân
   weighedAt    DateTime? // Lúc cân

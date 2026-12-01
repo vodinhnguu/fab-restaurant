@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requirePermission } from '../../middlewares/auth.js';
 import { validate } from '../../middlewares/validate.js';
 import * as ctrl from './dine-in.controller.js';
-import { addBillItemsSchema, addItemsSchema, adjustItemSchema, cancelItemSchema, kitchenFinishSchema, kitchenStartSchema, moveTableSchema, paySchema, serveItemsSchema, weighItemSchema } from './dine-in.validation.js';
+import { addBillItemsSchema, addItemsSchema, adjustItemSchema, cancelItemSchema, kitchenFinishSchema, kitchenStartSchema, moveTableSchema, paySchema, serveItemsSchema, splitBillSchema, weighItemSchema } from './dine-in.validation.js';
 
 // Ăn tại quán. Tài liệu: docs/23-app-nhan-vien-phuc-vu.md
 // Quyền theo ma trận phân quyền:
@@ -21,6 +21,7 @@ router.post('/orders', requirePermission('ORDERS', 'create'), validate(addItemsS
 router.post('/tables/:id/move', requirePermission('ORDERS', 'edit'), validate(moveTableSchema), ctrl.moveTable); // Chuyển bàn
 router.post('/items/serve', requirePermission('ORDERS', 'edit'), validate(serveItemsSchema), ctrl.serveItems); // Check món
 router.post('/items/:id/cancel', requirePermission('ORDERS', 'edit'), validate(cancelItemSchema), ctrl.cancelItem); // Hủy món
+router.post('/orders/:id/split', requirePermission('ORDERS', 'edit'), validate(splitBillSchema), ctrl.splitBill); // Tách bill
 router.post('/orders/:id/bill-request', requirePermission('ORDERS', 'edit'), ctrl.requestBill); // Gửi thanh toán
 router.delete('/orders/:id/bill-request', requirePermission('ORDERS', 'edit'), ctrl.cancelBillRequest);
 

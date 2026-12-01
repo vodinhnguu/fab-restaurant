@@ -71,7 +71,7 @@ export const DEFAULT_ROLES = [
     key: 'CASHIER',
     name: 'Thu ngân',
     description: 'Tính tiền, áp mã giảm giá, in hóa đơn, chốt tiền cuối ca',
-    perms: { DASHBOARD: 'V', ORDERS: 'VE', RESERVATIONS: 'V', MENU: 'V', PAYMENTS: 'VCE', DRINKS: 'VE', COUPONS: 'V', FACILITY: 'VC', CLEANING: 'VC' },
+    perms: { DASHBOARD: 'V', ORDERS: 'VE', RESERVATIONS: 'V', MENU: 'V', PAYMENTS: 'VCE', COUPONS: 'V', FACILITY: 'VC', CLEANING: 'VC' },
   },
   {
     key: 'TECHNICIAN',

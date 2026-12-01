@@ -328,6 +328,26 @@ export async function requestBill(orderId, on = true) {
   return tableDetail(order.tableId);
 }
 
+// "Tách bill": gán guestLabel cho từng món trong đơn. Món gán cùng label = cùng 1 bill.
+// Phục vụ tách trên app -> thu ngân thấy từng bill riêng khi in.
+export async function splitBill(orderId, splits) {
+  return prisma.$transaction(async (tx) => {
+    const order = await getOpenOrder(tx, orderId);
+    const liveItems = await tx.orderItem.findMany({
+      where: { orderId, status: { not: 'CANCELLED' } },
+      select: { id: true },
+    });
+    const liveIds = new Set(liveItems.map((i) => i.id));
+
+    for (const { itemId, guestLabel } of splits) {
+      if (!liveIds.has(itemId)) throw ApiError.badRequest('Có món không thuộc đơn này hoặc đã hủy');
+      await tx.orderItem.update({ where: { id: itemId }, data: { guestLabel: guestLabel || null } });
+    }
+
+    return tableDetail(order.tableId);
+  });
+}
+
 // ---------------- Thu ngân (web) ----------------
 
 const billInclude = { table: tableSelect, staff: staffSelect, items: { orderBy: { id: 'asc' } } };

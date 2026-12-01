@@ -101,6 +101,13 @@ class DineInService {
     return TableDetail.fromJson(res.data as Map<String, dynamic>);
   }
 
+  /// POST /dine-in/orders/:id/split (S04 menu ⋮ "Tách bill"): gán từng món cho từng khách.
+  /// [splits] = [{itemId, guestLabel}]. guestLabel null = chung (bỏ tách).
+  Future<TableDetail> splitBill(int orderId, List<Map<String, dynamic>> splits) async {
+    final res = await _api.post('/dine-in/orders/$orderId/split', body: {'splits': splits});
+    return TableDetail.fromJson(res.data as Map<String, dynamic>);
+  }
+
   /// DELETE /dine-in/orders/:id/bill-request (S04 "Rút lại"): khách muốn gọi thêm / gửi nhầm.
   Future<TableDetail> cancelBillRequest(int orderId) async {
     final res = await _api.delete('/dine-in/orders/$orderId/bill-request');

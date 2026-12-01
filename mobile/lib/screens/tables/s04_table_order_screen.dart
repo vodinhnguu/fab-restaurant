@@ -43,6 +43,7 @@ import 's09_bill_request_sheet.dart';
 import 's12_check_items_sheet.dart';
 import 's13_cancel_item_sheet.dart';
 import 's14_weigh_sheet.dart';
+import 's15_split_bill_sheet.dart';
 
 class TableOrderScreen extends ConsumerStatefulWidget {
   const TableOrderScreen({super.key, required this.tableId});
@@ -172,6 +173,13 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
     }
   }
 
+  Future<void> _splitBill(Order order, String tableCode) async {
+    final saved = await showSplitBillSheet(context, order: order, tableCode: tableCode);
+    if (!saved || !mounted) return;
+    showAppSnack('Đã tách bill');
+    _reload();
+  }
+
   Future<void> _moveTable(DiningTable fromTable) async {
     final result = await showMoveTableSheet(context, ref: ref, fromTable: fromTable);
     if (result == null || !mounted) return;
@@ -232,11 +240,22 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
             PopupMenuButton<String>(
               tooltip: 'Thêm',
               onSelected: (action) {
+                if (action == 'split') _splitBill(order, detail!.table.code);
                 if (action == 'move') _moveTable(detail!.table);
                 if (action == 'cancel') _cancelOrder(order, detail!.table.code);
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'split',
+                  child: Row(
+                    children: [
+                      Icon(Icons.call_split_rounded, color: AppColors.ocean700),
+                      SizedBox(width: 10),
+                      Text('Tách bill'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
                   value: 'move',
                   child: Row(
                     children: [
@@ -246,7 +265,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen> {
                     ],
                   ),
                 ),
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 'cancel',
                   child: Row(
                     children: [
@@ -596,13 +615,19 @@ class _WeighBanner extends StatelessWidget {
   }
 }
 
-/// Món đã gọi, gom theo từng lần gửi bếp + tạm tính.
+/// Món đã gọi. Chưa tách: gom theo lần gửi bếp. Đã tách: gom theo từng khách, mỗi khách 1 card riêng.
 class _ItemsCard extends StatelessWidget {
   const _ItemsCard({required this.order});
   final Order order;
 
   @override
   Widget build(BuildContext context) {
+    if (order.isSplit) return _buildSplitView(context);
+    return _buildRoundsView(context);
+  }
+
+  /// Chưa tách bill: hiện theo lần gửi bếp (cũ).
+  Widget _buildRoundsView(BuildContext context) {
     final rounds = order.rounds;
     return Card(
       child: Padding(
@@ -632,6 +657,124 @@ class _ItemsCard extends StatelessWidget {
                 Text(
                   formatMoney(order.total),
                   style: const TextStyle(color: AppColors.coral600, fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Đã tách bill: mỗi khách 1 card riêng có danh sách món + subtotal.
+  Widget _buildSplitView(BuildContext context) {
+    final labels = order.guestLabels;
+    final liveItems = order.liveItems;
+    final guestTotals = order.guestTotals;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final label in labels) ...[
+          _GuestBillCard(
+            label: label,
+            items: liveItems.where((i) => i.guestLabel == label).toList(),
+            total: guestTotals[label] ?? 0,
+          ),
+          const SizedBox(height: 8),
+        ],
+        // Món đã hủy (gạch ngang, không thuộc bill nào)
+        if (order.items.any((i) => i.isCancelled)) ...[
+          Card(
+            color: AppColors.sand100,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Món đã hủy', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.slate500)),
+                  for (final item in order.items.where((i) => i.isCancelled)) OrderItemRow(item: item),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (order.note != null && order.note!.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Text('Ghi chú: ${order.note}', style: const TextStyle(color: AppColors.ocean700, fontSize: 13)),
+          ),
+        // Tổng cộng tất cả
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Expanded(child: Text('Tổng cộng', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.slate800))),
+                Text(
+                  formatMoney(order.total),
+                  style: const TextStyle(color: AppColors.coral600, fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 1 card bill của 1 khách: tên khách, danh sách món, subtotal.
+class _GuestBillCard extends StatelessWidget {
+  const _GuestBillCard({required this.label, required this.items, required this.total});
+  final String? label;
+  final List<OrderItem> items;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final itemCount = items.fold(0, (sum, i) => sum + i.quantity);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  label == null ? Icons.group_rounded : Icons.person_rounded,
+                  size: 20,
+                  color: label == null ? AppColors.slate500 : AppColors.ocean600,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label ?? 'Chung',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: label == null ? AppColors.slate500 : AppColors.ocean900,
+                    ),
+                  ),
+                ),
+                Text('$itemCount món', style: const TextStyle(color: AppColors.slate500, fontSize: 13)),
+              ],
+            ),
+            for (final item in items) OrderItemRow(item: item),
+            const Divider(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Tạm tính ${label ?? "chung"}',
+                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.slate500),
+                  ),
+                ),
+                Text(
+                  formatMoney(total),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.coral600),
                 ),
               ],
             ),

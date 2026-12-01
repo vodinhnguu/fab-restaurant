@@ -61,6 +61,11 @@ async function main() {
     ['Nguyễn Văn An', 'khach@fab.vn', '0901234567'],
     ['Trần Thị Bình', 'binh@fab.vn', '0912345678'],
     ['Lê Minh Châu', 'chau@fab.vn', '0923456789'],
+    ['Phạm Hoàng Dũng', 'dung@fab.vn', '0934567890'],
+    ['Võ Thị Mai Lan', 'lan@fab.vn', '0945678901'],
+    ['Huỳnh Đức Thắng', 'thang@fab.vn', '0956789012'],
+    ['Đặng Ngọc Hà', 'ha@fab.vn', '0967890123'],
+    ['Bùi Thanh Tùng', 'tung@fab.vn', '0978901234'],
   ]) {
     customers.push(
       await prisma.user.create({
@@ -153,7 +158,8 @@ async function main() {
 
   console.log('⭐ Tạo đánh giá...');
   for (const dish of createdDishes.filter((d) => d.isFeatured)) {
-    const reviewers = customers.slice(1);
+    const allReviewers = customers.slice(1);
+    const reviewers = allReviewers.sort(() => Math.random() - 0.5).slice(0, randInt(2, 4));
     for (const u of reviewers) {
       await prisma.review.create({
         data: { userId: u.id, dishId: dish.id, rating: randInt(4, 5), comment: random(reviewComments) },
