@@ -3,11 +3,12 @@ import { ArrowRight, Award, CalendarDays, ChefHat, Fish, Flame, MapPin, Quote, S
 import { Link } from 'react-router-dom';
 import DishCard from '../components/DishCard';
 import Reveal from '../components/Reveal';
+import Seo from '../components/Seo';
 import Button from '../components/ui/Button';
 import { Spinner } from '../components/ui/Feedback';
 import { isSoldByWeight } from '../lib/constants';
 import { formatPrice, imageUrl } from '../lib/format';
-import { useCategories, useDocumentTitle, useInfo } from '../lib/hooks';
+import { useCategories, useInfo } from '../lib/hooks';
 import { couponApi, dishApi } from '../services';
 
 const HERO = 'https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?w=1800&q=80&auto=format&fit=crop';
@@ -36,7 +37,6 @@ const TESTIMONIALS = [
 ];
 
 export default function Home() {
-  useDocumentTitle();
   const { data: info } = useInfo();
   const { data: allCategories } = useCategories();
   const categories = allCategories?.filter((c) => c._count?.dishes > 0); // ẩn danh mục không còn món đang bán
@@ -54,6 +54,7 @@ export default function Home() {
 
   return (
     <>
+      <Seo description="Nhà hàng hải sản tươi sống Mỹ Khê, Đà Nẵng. Chọn con tại hồ, cân tại chỗ, chế biến theo ý bạn. Đặt bàn online, giao hàng tận nơi." image={HERO} />
       {/* ===== HERO: ảnh phóng to chậm, 2 nhãn, Đặt bàn là nút chính, số liệu thật, thẻ món nổi bật bên phải ===== */}
       <section className="relative isolate overflow-hidden">
         <img src={HERO} alt="Hải sản tươi sống" className="animate-slow-zoom absolute inset-0 -z-10 h-full w-full object-cover" />

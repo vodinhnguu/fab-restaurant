@@ -10,7 +10,7 @@ const app = express();
 
 // --- Middleware chung ---
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })); // Header bảo mật, cho phép load ảnh từ domain khác
-app.use(cors({ origin: env.corsOrigin })); // Cho phép frontend gọi API
+app.use(cors({ origin: env.nodeEnv === 'development' ? true : env.corsOrigin })); // Dev: cho phép mọi origin; Prod: chỉ whitelist
 app.use(express.json({ limit: '1mb' })); // Đọc body JSON
 if (env.nodeEnv !== 'test') app.use(morgan('dev')); // Log request ra console
 

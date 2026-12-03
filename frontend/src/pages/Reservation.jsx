@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
+import Seo from '../components/Seo';
 import TableMap, { TableLegend } from '../components/TableMap';
 import Button from '../components/ui/Button';
 import { Spinner } from '../components/ui/Feedback';
@@ -106,6 +107,7 @@ export default function Reservation() {
 
   return (
     <div className="container-page py-10">
+      <Seo title="Đặt bàn" description="Đặt bàn online tại Ngưu Quán - nhà hàng hải sản tươi sống Mỹ Khê, Đà Nẵng. Phòng VIP, khu ngoài trời view biển. Xác nhận trong 15 phút." />
       <div className="grid overflow-hidden rounded-3xl bg-white shadow-sm lg:grid-cols-2">
         <div className="relative hidden lg:block">
           <img src={IMG} alt="Không gian nhà hàng" className="absolute inset-0 h-full w-full object-cover" />

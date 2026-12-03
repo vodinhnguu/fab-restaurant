@@ -1,10 +1,11 @@
-import { Beer, CalendarDays, ChartColumn, ChefHat, ClipboardList, FileClock, Fish, FolderTree, Gauge, HandCoins, History, LayoutDashboard, MapPinned, MessageSquare, Receipt, Refrigerator, Scale, ShieldCheck, Ticket, Users, UtensilsCrossed, Wrench } from 'lucide-react';
+import { BarChart3, Beer, CalendarDays, ChartColumn, ChefHat, ClipboardList, FileClock, Fish, FolderTree, Gauge, HandCoins, History, LayoutDashboard, MapPinned, MessageSquare, Receipt, Refrigerator, Scale, ShieldCheck, Ticket, Users, UtensilsCrossed, Wrench } from 'lucide-react';
 
 // module = chức năng trong ma trận phân quyền; nhân viên không có quyền Xem thì menu tự ẩn.
 // action (không bắt buộc, mặc định 'view'): quyền cần có để thấy mục đó.
 // group: tên nhóm hiện phía trên các mục cùng nhóm trong sidebar.
 export const ADMIN_MENU = [
   { to: '/admin', label: 'Tổng quan', icon: ChartColumn, end: true, module: 'DASHBOARD' },
+  { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3, module: 'DASHBOARD' },
   { to: '/admin/orders', label: 'Đơn hàng', icon: Receipt, module: 'ORDERS' },
   { to: '/admin/reservations', label: 'Đặt bàn', icon: CalendarDays, module: 'RESERVATIONS' },
   { to: '/admin/dishes', label: 'Món ăn', icon: UtensilsCrossed, module: 'MENU' },

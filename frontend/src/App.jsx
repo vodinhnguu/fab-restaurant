@@ -30,6 +30,7 @@ const MyOrders = lazy(() => import('./pages/account/MyOrders'));
 const MyReservations = lazy(() => import('./pages/account/MyReservations'));
 
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const Reports = lazy(() => import('./pages/admin/Reports'));
 const AdminOrders = lazy(() => import('./pages/admin/Orders'));
 const AdminReservations = lazy(() => import('./pages/admin/Reservations'));
 const AdminDishes = lazy(() => import('./pages/admin/Dishes'));
@@ -114,6 +115,7 @@ export default function App() {
         <Route element={<ProtectedRoute admin />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminHome />} />
+            <Route element={<ProtectedRoute module="DASHBOARD" />}><Route path="reports" element={<Reports />} /></Route>
             <Route element={<ProtectedRoute module="ORDERS" />}><Route path="orders" element={<AdminOrders />} /></Route>
             <Route element={<ProtectedRoute module="RESERVATIONS" />}><Route path="reservations" element={<AdminReservations />} /></Route>
             <Route element={<ProtectedRoute module="MENU" />}>

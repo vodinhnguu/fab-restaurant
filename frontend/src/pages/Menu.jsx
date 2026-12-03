@@ -4,6 +4,7 @@ import { Flame, Search, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import DishCard from '../components/DishCard';
+import Seo from '../components/Seo';
 import { Select } from '../components/ui/Form';
 import { EmptyState, ErrorState, Pagination, Spinner } from '../components/ui/Feedback';
 import { SORT_OPTIONS } from '../lib/constants';
@@ -12,6 +13,8 @@ import { dishApi } from '../services';
 
 export default function Menu() {
   useDocumentTitle('Thực đơn');
+  // SEO
+  const seoDesc = 'Thực đơn hải sản tươi sống Ngưu Quán: tôm hùm, cua, cá mú, hàu, sò điệp và nhiều món đặc sắc. Giá cập nhật hàng ngày.';
   // Bộ lọc lưu trên URL (?category=tom&sort=popular&page=2, ?best=1 = chỉ món Best seller) -> chia sẻ link được, F5 không mất
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || '';
@@ -61,6 +64,7 @@ export default function Menu() {
 
   return (
     <div className="container-page py-10">
+      <Seo title="Thực đơn" description={seoDesc} />
       <div className="mb-8 text-center">
         <h1 className="heading-display text-4xl">Thực đơn</h1>
         <p className="mt-2 text-slate-500">Hải sản tươi sống - chế biến theo yêu cầu</p>

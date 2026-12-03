@@ -77,7 +77,7 @@ export const DEFAULT_ROLES = [
     key: 'TECHNICIAN',
     name: 'Nhân viên kỹ thuật',
     description: 'Bảo trì điện nước, máy lạnh, hệ thống lọc và sục khí hồ',
-    perms: { KITCHEN: 'V', FACILITY: 'VCED' },
+    perms: { FACILITY: 'VCED' },
   },
   {
     key: 'CLEANER',
