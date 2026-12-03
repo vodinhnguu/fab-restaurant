@@ -80,6 +80,7 @@ class Order {
     this.note,
     this.cancelReason,
     this.billRequestedAt,
+    this.splitBilling = false,
     this.createdAt,
     this.updatedAt,
     this.items = const [],
@@ -97,6 +98,7 @@ class Order {
   final String? note;
   final String? cancelReason;
   final DateTime? billRequestedAt; // phục vụ đã "Gửi thanh toán" lúc nào (null = chưa gửi)
+  final bool splitBilling; // true = thu ngân in bill riêng từng khách
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<OrderItem> items; // kể cả món đã hủy (hiện gạch ngang)
@@ -178,6 +180,7 @@ class Order {
       note: json['note'] as String?,
       cancelReason: json['cancelReason'] as String?,
       billRequestedAt: parseApiDate(json['billRequestedAt']),
+      splitBilling: json['splitBilling'] as bool? ?? false,
       createdAt: parseApiDate(json['createdAt']),
       updatedAt: parseApiDate(json['updatedAt']),
       items: hasItemDetails ? [for (final i in items) OrderItem.fromJson(i as Map<String, dynamic>)] : const [],

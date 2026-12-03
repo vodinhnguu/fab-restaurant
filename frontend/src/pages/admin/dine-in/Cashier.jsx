@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
-import { BanknoteIcon, BellRing, CreditCard, HandCoins, Minus, Plus, Printer, Search, TriangleAlert, X } from 'lucide-react';
+import { BanknoteIcon, BellRing, CreditCard, HandCoins, Minus, Plus, Printer, Search, Split, TriangleAlert, User, Users, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
-import { isWeighedLine, lineAmount, mergeBillItems, openBillPrint, waitingCount, weighingCount } from '../../../components/dine-in/bill';
+import { groupByGuest, isWeighedLine, lineAmount, mergeBillItems, openBillPrint, waitingCount, weighingCount } from '../../../components/dine-in/bill';
 import { DINE_IN_REFRESH_MS } from '../../../components/dine-in/useDineInAlerts';
 import PageHeader from '../../../components/PageHeader';
 import Badge from '../../../components/ui/Badge';
@@ -127,6 +127,7 @@ function BillCard({ order, highlight, onReview }) {
       <div className="mt-3 flex flex-wrap gap-2">
         {weighingCount(order.items) > 0 && <Badge color="cyan">Còn {weighingCount(order.items)} món chờ cân</Badge>}
         {waiting > 0 && <Badge color="amber">Còn {waiting} phần chưa lên</Badge>}
+        {order.splitBilling && <Badge color="violet"><Split className="inline h-3 w-3" /> Bill riêng</Badge>}
         {order.billPrintedAt && <Badge color="green">Đã in {dayjs(order.billPrintedAt).format('HH:mm')}</Badge>}
       </div>
 
@@ -195,7 +196,7 @@ function BillReviewModal({ order, canPay, onClose, onUpdate }) {
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={() => openBillPrint(order.id)}><Printer className="h-4 w-4" /> In bill</Button>
+              <Button variant="outline" onClick={() => openBillPrint(order.id)}><Printer className="h-4 w-4" /> {order.splitBilling ? 'In bill riêng' : 'In bill'}</Button>
               <Button loading={pay.isPending} onClick={() => pay.mutate()}>
                 <HandCoins className="h-4 w-4" /> Đã thu {formatPrice(liveTotal)}
               </Button>
@@ -220,7 +221,51 @@ function BillReviewModal({ order, canPay, onClose, onUpdate }) {
           </p>
         )}
 
-        {/* Bảng món */}
+        {/* Bill tách theo khách */}
+        {order.splitBilling && order.items.some((i) => i.guestLabel) && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-violet-700">
+              <Split className="h-4 w-4" /> Bill riêng từng khách
+            </div>
+            {groupByGuest(order.items).map((g) => (
+              <div key={g.label ?? '_shared'} className={clsx('rounded-lg border p-3', g.label ? 'border-ocean-200 bg-ocean-50/40' : 'border-slate-200 bg-slate-50/40')}>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    {g.label ? <User className="h-4 w-4 text-ocean-600" /> : <Users className="h-4 w-4 text-slate-500" />}
+                    {g.label ?? 'Chung'}
+                    <Badge color="slate">{g.items.length} món</Badge>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-bold text-coral-600">{formatPrice(g.total)}</span>
+                    <button
+                      onClick={() => openBillPrint(order.id, { guest: g.label ?? '' })}
+                      className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+                      title={`In bill ${g.label ?? 'chung'}`}
+                    >
+                      <Printer className="h-3 w-3" /> In
+                    </button>
+                  </span>
+                </div>
+                <ul className="space-y-0.5 text-sm">
+                  {g.items.map((i) => (
+                    <li key={i.id} className="flex justify-between gap-2">
+                      <span className="truncate">
+                        <b>{isWeighedLine(i) ? (i.weight != null ? formatKg(i.weight) : 'Chờ cân') : `${i.quantity}×`}</b> {i.name}
+                      </span>
+                      <span className="shrink-0 text-slate-600">{formatPrice(lineAmount(i))}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="flex items-center justify-between rounded-lg bg-slate-100 px-3 py-2 font-semibold">
+              <span>Tổng cộng tất cả</span>
+              <span className="text-lg text-coral-600">{formatPrice(liveTotal)}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Bảng món (chi tiết) */}
         <div className="overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
@@ -242,6 +287,7 @@ function BillReviewModal({ order, canPay, onClose, onUpdate }) {
                   <tr key={item.id} className={clsx(cancelled && 'bg-slate-50 text-slate-400 line-through')}>
                     <td className="px-3 py-2">
                       <span className="font-medium">{item.name}</span>
+                      {item.guestLabel && <span className="ml-1.5 inline-flex items-center gap-0.5 rounded bg-ocean-100 px-1.5 py-0.5 text-xs text-ocean-700"><User className="h-3 w-3" />{item.guestLabel}</span>}
                       {item.note && <p className="text-xs text-slate-400 italic">{item.note}</p>}
                     </td>
                     <td className="px-3 py-2 text-center">

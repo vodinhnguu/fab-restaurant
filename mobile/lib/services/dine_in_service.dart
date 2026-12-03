@@ -81,8 +81,11 @@ class DineInService {
   }
 
   /// POST /dine-in/orders/:id/bill-request (S09 "Gửi thanh toán"): thu ngân trên web nhận thông báo, in bill, thu tiền.
-  Future<TableDetail> requestBill(int orderId) async {
-    final res = await _api.post('/dine-in/orders/$orderId/bill-request');
+  /// [splitBilling] = true: thu ngân in bill riêng từng khách (theo guestLabel trên món).
+  Future<TableDetail> requestBill(int orderId, {bool splitBilling = false}) async {
+    final res = await _api.post('/dine-in/orders/$orderId/bill-request', body: {
+      if (splitBilling) 'splitBilling': true,
+    });
     return TableDetail.fromJson(res.data as Map<String, dynamic>);
   }
 

@@ -26,8 +26,27 @@ export function mergeBillItems(items = []) {
   return [...lines.values()].map((l) => ({ ...l, amount: lineAmount(l.byWeight ? { ...l, status: 'WEIGHING' } : l) }));
 }
 
-// Mở trang in bill ở cửa sổ mới (trang đó tự bật hộp thoại in, khổ giấy máy in nhiệt 80mm)
-export const openBillPrint = (orderId) => window.open(`/admin/bill/${orderId}/print`, '_blank', 'width=420,height=760');
+// Nhóm món tính tiền theo guestLabel (tách bill). Trả [{label, items, total}], label null = "Chung".
+export function groupByGuest(items = []) {
+  const map = new Map();
+  for (const i of items) {
+    if (i.status === 'CANCELLED') continue;
+    const label = i.guestLabel ?? null;
+    if (!map.has(label)) map.set(label, []);
+    map.get(label).push(i);
+  }
+  return [...map.entries()].map(([label, grp]) => ({
+    label,
+    items: grp,
+    total: grp.reduce((s, i) => s + lineAmount(i), 0),
+  }));
+}
+
+// Mở trang in bill ở cửa sổ mới. guest = tên khách → in bill riêng khách đó; bỏ trống = bill tổng.
+export const openBillPrint = (orderId, { guest } = {}) => {
+  const url = guest != null ? `/admin/bill/${orderId}/print?guest=${encodeURIComponent(guest)}` : `/admin/bill/${orderId}/print`;
+  window.open(url, '_blank', 'width=420,height=760');
+};
 
 // Số phần chưa mang ra bàn (chờ cân / chờ bếp / bếp đang làm)
 export const waitingCount = (items = []) =>

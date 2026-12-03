@@ -202,7 +202,7 @@ export async function addItems({ tableId, items: lines, note }, staff) {
     } else {
       await tx.orderItem.createMany({ data: items.map((i) => ({ ...i, orderId: order.id })) });
       // Gọi thêm sau khi đã gửi thanh toán -> bill cũ không còn đúng, rút yêu cầu (phục vụ gửi lại khi khách ăn xong)
-      const data = { subtotal: { increment: added }, total: { increment: added }, billRequestedAt: null };
+      const data = { subtotal: { increment: added }, total: { increment: added }, billRequestedAt: null, splitBilling: false };
       if (note) data.note = [order.note, note].filter(Boolean).join('; ');
       await tx.order.update({ where: { id: order.id }, data });
       await syncOrderStatus(tx, order.id); // có món mới chờ bếp -> về "Đã gửi bếp"
@@ -314,7 +314,7 @@ export async function cancelItem(itemId, { quantity, reason }, userId) {
 }
 
 // "Gửi thanh toán" (on = true) / rút lại (on = false). Thu ngân thấy ở trang Thanh toán tại bàn.
-export async function requestBill(orderId, on = true) {
+export async function requestBill(orderId, on = true, { splitBilling = false } = {}) {
   const order = await getOpenOrder(prisma, orderId);
   if (on) {
     const live = await prisma.orderItem.findMany({ where: { orderId, status: { not: 'CANCELLED' } }, select: { name: true, status: true } });
@@ -324,7 +324,8 @@ export async function requestBill(orderId, on = true) {
       throw ApiError.badRequest(`Còn món chưa cân: ${unweighed.map((i) => i.name).join(', ')}. Nhập số kg (cân tại hồ) trước khi gửi thanh toán`);
     }
   }
-  await prisma.order.update({ where: { id: orderId }, data: { billRequestedAt: on ? new Date() : null } });
+  const data = { billRequestedAt: on ? new Date() : null, splitBilling: on ? splitBilling : false };
+  await prisma.order.update({ where: { id: orderId }, data });
   return tableDetail(order.tableId);
 }
 

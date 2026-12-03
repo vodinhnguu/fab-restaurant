@@ -57,7 +57,8 @@ export async function cancelItem(req, res) {
 
 // POST /dine-in/orders/:id/bill-request
 export async function requestBill(req, res) {
-  const data = await service.requestBill(toId(req.params.id), true);
+  const { splitBilling } = req.body || {};
+  const data = await service.requestBill(toId(req.params.id), true, { splitBilling: !!splitBilling });
   res.json({ success: true, data, message: 'Đã gửi thanh toán cho thu ngân' });
 }
 

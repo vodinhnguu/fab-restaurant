@@ -294,6 +294,7 @@ model Order {
   note            String?
   cancelReason    String? // Lý do nhà hàng hủy đơn, khách xem được. Trống = khách tự hủy (hoặc đơn chưa hủy)
   billRequestedAt DateTime? // Đơn tại quán: phục vụ bấm "Gửi thanh toán" -> thu ngân nhận thông báo. Gọi thêm món thì xóa
+  splitBilling    Boolean   @default(false) // true = thu ngân in bill riêng từng khách (theo guestLabel trên món)
   billPrintedAt   DateTime? // Đơn tại quán: thu ngân in bill lần gần nhất
   items           OrderItem[]
   payments        Payment[]
